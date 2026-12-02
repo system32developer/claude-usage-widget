@@ -38,8 +38,8 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 #if FileExists(SourcePath + "languages\ChineseSimplified.isl")
 Name: "chinesesimplified"; MessagesFile: "languages\ChineseSimplified.isl"
 #endif
-#if FileExists(SourcePath + "languages\Hindi.isl")
-Name: "hindi"; MessagesFile: "languages\Hindi.isl"
+#if FileExists(SourcePath + "languages\Hindi.islu")
+Name: "hindi"; MessagesFile: "languages\Hindi.islu"
 #endif
 
 [CustomMessages]
