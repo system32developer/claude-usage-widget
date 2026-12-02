@@ -1,0 +1,30 @@
+namespace ClaudeUsageWidget.Localization;
+
+// Built-in languages. Each Values array follows the order of Keys exactly.
+public static class Languages
+{
+    public static readonly string[] Keys =
+    [
+        "settings", "section_widget", "section_system", "updates", "exit", "show_mascot", "flip_mascot",
+        "bars", "bars_both", "bars_session", "bars_weekly", "start_with_windows", "language", "lang_auto",
+        "check_updates", "update_none", "update_installing", "update_failed", "update_dev", "update_checking",
+        "open_language_folder",
+        "claude_folder", "choose", "connected", "not_found",
+        "session", "weekly", "resets_in", "unit_d", "unit_h", "unit_m", "home", "show_reset",
+    ];
+
+    public static readonly IReadOnlyDictionary<string, (string Name, string[] Values)> All =
+        new Dictionary<string, (string, string[])>
+        {
+            ["en"] = ("English", ["Settings", "Widget", "System", "Updates", "Exit", "Show mascot", "Flip mascot", "Bars", "Session and weekly", "Session only", "Weekly only", "Start with Windows", "Language", "Automatic", "Check for updates", "You're up to date", "Updating…", "Couldn't check", "Only available in the installed version", "Checking…", "Open language folder", "Claude folder", "Choose…", "Connected", "Not found", "Session", "Weekly", "Resets in {0}", "d", "h", "min", "Home", "Show reset time"]),
+            ["es"] = ("Español", ["Ajustes", "Widget", "Sistema", "Actualizaciones", "Salir", "Mostrar mascota", "Girar mascota", "Barras", "Sesión y semanal", "Solo sesión", "Solo semanal", "Iniciar con Windows", "Idioma", "Automático", "Buscar actualizaciones", "Estás al día", "Actualizando…", "No se pudo comprobar", "Solo disponible en la versión instalada", "Buscando…", "Abrir carpeta de idiomas", "Carpeta de Claude", "Elegir…", "Conectado", "No se encontró", "Sesión", "Semanal", "Se restablece en {0}", "d", "h", "min", "Inicio", "Mostrar tiempo de reinicio"]),
+            ["zh"] = ("简体中文", ["设置", "小组件", "系统", "更新", "退出", "显示吉祥物", "翻转吉祥物", "进度条", "会话和每周", "仅会话", "仅每周", "开机启动", "语言", "自动", "检查更新", "已是最新版本", "正在更新…", "无法检查", "仅安装版可用", "正在检查…", "打开语言文件夹", "Claude 文件夹", "选择…", "已连接", "未找到", "会话", "每周", "{0}后重置", "天", "小时", "分钟", "主页", "显示重置时间"]),
+            ["hi"] = ("हिन्दी", ["सेटिंग्स", "विजेट", "सिस्टम", "अपडेट", "बाहर निकलें", "मैस्कॉट दिखाएँ", "मैस्कॉट पलटें", "बार", "सत्र और साप्ताहिक", "केवल सत्र", "केवल साप्ताहिक", "Windows के साथ शुरू करें", "भाषा", "स्वचालित", "अपडेट जाँचें", "आप अप टू डेट हैं", "अपडेट हो रहा है…", "जाँच नहीं हो सकी", "केवल इंस्टॉल किए गए संस्करण में उपलब्ध", "जाँच रहा है…", "भाषा फ़ोल्डर खोलें", "Claude फ़ोल्डर", "चुनें…", "कनेक्टेड", "नहीं मिला", "सत्र", "साप्ताहिक", "{0} में रीसेट होगा", "दिन", "घं", "मि", "होम", "रीसेट समय दिखाएँ"]),
+            ["ar"] = ("العربية", ["الإعدادات", "الودجت", "النظام", "التحديثات", "خروج", "إظهار التميمة", "قلب التميمة", "الأشرطة", "الجلسة والأسبوعي", "الجلسة فقط", "الأسبوعي فقط", "التشغيل مع Windows", "اللغة", "تلقائي", "التحقق من التحديثات", "أنت على أحدث إصدار", "جارٍ التحديث…", "تعذّر التحقق", "متاح فقط في النسخة المثبّتة", "جارٍ التحقق…", "فتح مجلد اللغات", "مجلد Claude", "اختيار…", "متصل", "غير موجود", "الجلسة", "الأسبوعي", "يُعاد الضبط بعد {0}", "ي", "س", "د", "الرئيسية", "إظهار وقت إعادة الضبط"]),
+            ["pt"] = ("Português", ["Configurações", "Widget", "Sistema", "Atualizações", "Sair", "Mostrar mascote", "Inverter mascote", "Barras", "Sessão e semanal", "Somente sessão", "Somente semanal", "Iniciar com o Windows", "Idioma", "Automático", "Verificar atualizações", "Você está atualizado", "Atualizando…", "Não foi possível verificar", "Disponível apenas na versão instalada", "Verificando…", "Abrir pasta de idiomas", "Pasta do Claude", "Escolher…", "Conectado", "Não encontrado", "Sessão", "Semanal", "Reinicia em {0}", "d", "h", "min", "Início", "Mostrar tempo de reinício"]),
+            ["fr"] = ("Français", ["Paramètres", "Widget", "Système", "Mises à jour", "Quitter", "Afficher la mascotte", "Retourner la mascotte", "Barres", "Session et hebdomadaire", "Session uniquement", "Hebdomadaire uniquement", "Démarrer avec Windows", "Langue", "Automatique", "Rechercher des mises à jour", "Vous êtes à jour", "Mise à jour…", "Vérification impossible", "Disponible uniquement dans la version installée", "Vérification…", "Ouvrir le dossier des langues", "Dossier de Claude", "Choisir…", "Connecté", "Introuvable", "Session", "Hebdomadaire", "Réinitialisation dans {0}", "j", "h", "min", "Accueil", "Afficher le délai de réinitialisation"]),
+            ["ru"] = ("Русский", ["Параметры", "Виджет", "Система", "Обновления", "Выход", "Показывать маскота", "Отразить маскота", "Полосы", "Сессия и неделя", "Только сессия", "Только неделя", "Запускать с Windows", "Язык", "Автоматически", "Проверить обновления", "Установлена последняя версия", "Обновление…", "Не удалось проверить", "Доступно только в установленной версии", "Проверка…", "Открыть папку языков", "Папка Claude", "Выбрать…", "Подключено", "Не найдено", "Сессия", "Неделя", "Сброс через {0}", "д", "ч", "мин", "Главная", "Показывать время сброса"]),
+            ["de"] = ("Deutsch", ["Einstellungen", "Widget", "System", "Updates", "Beenden", "Maskottchen anzeigen", "Maskottchen spiegeln", "Balken", "Sitzung und Woche", "Nur Sitzung", "Nur Woche", "Mit Windows starten", "Sprache", "Automatisch", "Nach Updates suchen", "Auf dem neuesten Stand", "Aktualisierung…", "Prüfung fehlgeschlagen", "Nur in der installierten Version verfügbar", "Suche…", "Sprachordner öffnen", "Claude-Ordner", "Auswählen…", "Verbunden", "Nicht gefunden", "Sitzung", "Woche", "Zurücksetzung in {0}", "T", "Std", "Min", "Start", "Rücksetzzeit anzeigen"]),
+            ["ja"] = ("日本語", ["設定", "ウィジェット", "システム", "アップデート", "終了", "マスコットを表示", "マスコットを反転", "バー", "セッションと週間", "セッションのみ", "週間のみ", "Windows と同時に起動", "言語", "自動", "アップデートを確認", "最新の状態です", "更新中…", "確認できませんでした", "インストール版でのみ利用できます", "確認中…", "言語フォルダーを開く", "Claude フォルダー", "選択…", "接続済み", "見つかりません", "セッション", "週間", "{0}後にリセット", "日", "時間", "分", "ホーム", "リセット時間を表示"]),
+        };
+}

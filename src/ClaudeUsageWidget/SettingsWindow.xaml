@@ -1,0 +1,110 @@
+<ui:FluentWindow x:Class="ClaudeUsageWidget.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        WindowBackdropType="Mica" ExtendsContentIntoTitleBar="True" WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="860" Height="680" MinWidth="560" MinHeight="480">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <ui:TitleBar x:Name="TitleBar" Grid.Row="0" ShowMaximize="True" ShowMinimize="True">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="56"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="6,8,6,0">
+                <Grid Height="40" Margin="0,0,0,4">
+                    <Border x:Name="NavHomeBg" CornerRadius="4" Margin="6,0,0,0" Background="{DynamicResource SubtleFillColorSecondaryBrush}"/>
+                    <Border x:Name="NavHomeBar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}"/>
+                    <ui:Button x:Name="NavHome" Appearance="Transparent" BorderThickness="0" Icon="{ui:SymbolIcon Home24}"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="6,0,0,0"/>
+                </Grid>
+                <Grid Height="40" Margin="0,0,0,4">
+                    <Border x:Name="NavWidgetBg" CornerRadius="4" Margin="6,0,0,0" Background="{DynamicResource SubtleFillColorSecondaryBrush}" Visibility="Collapsed"/>
+                    <Border x:Name="NavWidgetBar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed"/>
+                    <ui:Button x:Name="NavWidget" Appearance="Transparent" BorderThickness="0" Icon="{ui:SymbolIcon Apps24}"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="6,0,0,0"/>
+                </Grid>
+                <Grid Height="40">
+                    <Border x:Name="NavSystemBg" CornerRadius="4" Margin="6,0,0,0" Background="{DynamicResource SubtleFillColorSecondaryBrush}" Visibility="Collapsed"/>
+                    <Border x:Name="NavSystemBar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed"/>
+                    <ui:Button x:Name="NavSystem" Appearance="Transparent" BorderThickness="0" Icon="{ui:SymbolIcon Settings24}"
+                               HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Margin="6,0,0,0"/>
+                </Grid>
+            </StackPanel>
+
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel MaxWidth="720" Margin="16,8,24,32">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                        <TextBlock x:Name="PageTitle" FontSize="28" FontWeight="SemiBold" VerticalAlignment="Bottom"/>
+                        <TextBlock x:Name="VersionText" Margin="10,0,0,4" FontSize="13" VerticalAlignment="Bottom"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="PageHome">
+                        <ui:CardControl x:Name="SessionCard" Icon="{ui:SymbolIcon Timer24}" Margin="0,0,0,6">
+                            <TextBlock x:Name="SessionInfo" VerticalAlignment="Center"/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="WeeklyCard" Icon="{ui:SymbolIcon CalendarLtr24}" Margin="0,0,0,6">
+                            <TextBlock x:Name="WeeklyInfo" VerticalAlignment="Center"/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="UpdatesCard" Icon="{ui:SymbolIcon ArrowSync24}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="UpdateStatus" VerticalAlignment="Center" Margin="0,0,12,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <ui:Button x:Name="CheckUpdates"/>
+                            </StackPanel>
+                        </ui:CardControl>
+                    </StackPanel>
+
+                    <StackPanel x:Name="PageWidget" Visibility="Collapsed">
+                        <ui:CardControl x:Name="ShowMascotCard" Icon="{ui:SymbolIcon Eye24}" Margin="0,0,0,6">
+                            <ui:ToggleSwitch x:Name="ShowMascot" OnContent="" OffContent=""/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="FlipMascotCard" Icon="{ui:SymbolIcon ArrowSwap24}" Margin="0,0,0,6">
+                            <ui:ToggleSwitch x:Name="FlipMascot" OnContent="" OffContent=""/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="ShowResetCard" Icon="{ui:SymbolIcon Clock24}" Margin="0,0,0,6">
+                            <ui:ToggleSwitch x:Name="ShowReset" OnContent="" OffContent=""/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="BarsCard" Icon="{ui:SymbolIcon DataBarHorizontal24}">
+                            <ComboBox x:Name="Bars" MinWidth="190"/>
+                        </ui:CardControl>
+                    </StackPanel>
+
+                    <StackPanel x:Name="PageSystem" Visibility="Collapsed">
+                        <ui:CardControl x:Name="StartCard" Icon="{ui:SymbolIcon Power24}" Margin="0,0,0,6">
+                            <ui:ToggleSwitch x:Name="StartWithWindows" OnContent="" OffContent=""/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="LanguageCard" Icon="{ui:SymbolIcon LocalLanguage24}" Margin="0,0,0,6">
+                            <ComboBox x:Name="Language" MinWidth="190"/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="LanguageFolderCard" Icon="{ui:SymbolIcon Folder24}" Margin="0,0,0,6">
+                            <ui:Button x:Name="OpenLanguageFolder" Content="..."/>
+                        </ui:CardControl>
+                        <ui:CardControl x:Name="ClaudeFolderCard" Icon="{ui:SymbolIcon FolderOpen24}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="ClaudeStatus" VerticalAlignment="Center" Margin="0,0,12,0"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                                <ui:Button x:Name="ChooseFolder"/>
+                                <ui:Button x:Name="ResetFolder" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </ui:CardControl>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

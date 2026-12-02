@@ -1,0 +1,298 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const params = new URLSearchParams(location.search);
+const face = params.get('face') ?? 'normal';
+const V = parseInt(params.get('v') ?? '1');
+const N = 24, FR = 128, COLS = 6, ROWS = 4, S = 512;
+const CROP = { x: 50, y: 8, w: 420, h: 420 };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(S, S);
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 100);
+camera.position.set(7.2, 5.4, 12.5);
+camera.lookAt(0, 1.9, 0);
+
+scene.add(new THREE.HemisphereLight(0xfff1e0, 0x8a5a30, 1.1));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(5, 9, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 6;
+Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffd6a8, 0.8);
+rim.position.set(-6, 3, -4);
+scene.add(rim);
+
+const orange = new THREE.MeshStandardMaterial({ color: 0xff7a14, roughness: 0.55 });
+const gray = new THREE.MeshStandardMaterial({ color: 0xa39384, roughness: 0.7 });
+const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.6 });
+const fade = (c, r = 0.4) => new THREE.MeshStandardMaterial({ color: c, roughness: r, transparent: true });
+const bodyMat = face === 'dead' ? gray : orange;
+
+const rig = new THREE.Group();
+scene.add(rig);
+
+function box(w, h, d, x, y, z, mat, parent = rig) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, 0.07), mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function seg(x1, y1, x2, y2, th, mat = black, z = 0.93, parent = rig) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const m = new THREE.Mesh(new RoundedBoxGeometry(len + th, th, 0.14, 2, 0.04), mat);
+  m.position.set((x1 + x2) / 2, (y1 + y2) / 2, z);
+  m.rotation.z = Math.atan2(y2 - y1, x2 - x1);
+  m.castShadow = true;
+  parent.add(m);
+}
+
+box(4, 3, 1.8, 0, 2.5, 0, bodyMat);
+const legs = [-1.55, -0.85, 0.85, 1.55].map(x => box(0.55, 1.3, 1.1, x, 0.65, 0, bodyMat));
+const armL = box(0.75, 0.95, 1.1, -2.3, 2.3, 0, bodyMat);
+const armR = box(0.75, 0.95, 1.1, 2.3, 2.3, 0, bodyMat);
+
+const eyes = new THREE.Group();
+rig.add(eyes);
+const bar = (x, w, h) => box(w, h, 0.14, x, 0, 0.9, black, eyes);
+
+const blue = () => fade(0x57b4ff, 0.35);
+function drop(parent, mat) {
+  const g = new THREE.Group();
+  box(0.36, 0.34, 0.16, 0, 0, 0, mat, g);
+  box(0.2, 0.26, 0.16, 0, 0.3, 0, mat, g);
+  g.position.z = 0.93;
+  parent.add(g);
+  return g;
+}
+
+const drops = [];
+const zs = [];
+const wisps = [];
+let halo = null, bubble = null, eyeY = 2.9;
+
+if (face === 'normal' || face === 'sweat') { eyes.position.y = 2.9; bar(-0.85, 0.32, 0.95); bar(0.85, 0.32, 0.95); }
+if (face === 'sweat') {
+  const m = blue(); drops.push({ g: drop(rig, m), m, x: 1.55, ph: 0 });
+  if (V === 4) { const m2 = blue(); drops.push({ g: drop(rig, m2), m: m2, x: -1.55, ph: 0.5 }); }
+}
+if (face === 'happy') {
+  seg(-1.2, 3.25, -0.5, 2.9, 0.2); seg(-1.2, 2.55, -0.5, 2.9, 0.2);
+  seg(1.2, 3.25, 0.5, 2.9, 0.2); seg(1.2, 2.55, 0.5, 2.9, 0.2);
+}
+if (face === 'scared') {
+  eyes.position.y = 2.85; bar(-0.85, 0.42, 1.25); bar(0.85, 0.42, 1.25);
+  seg(-0.5, 1.75, 0.5, 1.75, 0.16);
+  for (const [ph, x] of [[0, 1.6], [0.5, -1.6]]) { const m = blue(); drops.push({ g: drop(rig, m), m, x, ph }); }
+}
+if (face === 'sleep') {
+  seg(-1.15, 2.8, -0.55, 2.8, 0.16); seg(0.55, 2.8, 1.15, 2.8, 0.16);
+  [[0, 0.2], [0.33, 0.26], [0.66, 0.32]].forEach(([ph, s]) => {
+    const outline = fade(0x151515, 0.6), fill = fade(0xffffff, 0.4);
+    const g = new THREE.Group();
+    g.position.z = 0.4;
+    for (const [m, th, z] of [[outline, 0.28, 0], [fill, 0.12, 0.04]]) {
+      seg(-s, s, s, s, th, m, z, g); seg(s, s, -s, -s, th, m, z, g); seg(-s, -s, s, -s, th, m, z, g);
+    }
+    scene.add(g);
+    zs.push({ g, ms: [outline, fill], ph, s });
+  });
+  if (V === 5) {
+    zs.forEach(z => { z.g.visible = false; });
+    bubble = new THREE.Mesh(new THREE.SphereGeometry(0.7, 24, 16), new THREE.MeshStandardMaterial({ color: 0xdbeaff, roughness: 0.15, transparent: true, opacity: 0.85 }));
+    bubble.add(new THREE.Mesh(new THREE.SphereGeometry(0.76, 24, 16), new THREE.MeshBasicMaterial({ color: 0x2a3550, side: THREE.BackSide, transparent: true })));
+    scene.add(bubble);
+  }
+}
+if (face === 'dead') {
+  for (const x of [-0.85, 0.85]) { seg(x - 0.3, 3.2, x + 0.3, 2.6, 0.18); seg(x - 0.3, 2.6, x + 0.3, 3.2, 0.18); }
+  halo = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.09, 12, 48),
+    new THREE.MeshStandardMaterial({ color: 0xffd84a, emissive: 0xffb800, emissiveIntensity: 0.5, roughness: 0.3, transparent: true }));
+  halo.rotation.x = Math.PI / 2.4;
+  scene.add(halo);
+  if (V === 2) for (const ph of [0, 0.33, 0.66]) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xbfd8ff, emissiveIntensity: 0.6, roughness: 0.2, transparent: true });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), m);
+    mesh.add(new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 12), new THREE.MeshBasicMaterial({ color: 0x4a5a7a, side: THREE.BackSide, transparent: true })));
+    scene.add(mesh);
+    wisps.push({ mesh, m, ph });
+  }
+}
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.28 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const TAU = Math.PI * 2, PI = Math.PI;
+const blink = (p, at) => (p > at && p < at + 0.08 ? 0.1 : 1);
+const fall = (d, q, x, y0 = 3.6, dist = 1.5) => {
+  d.g.position.set(x, y0 - dist * q * q, 0.93);
+  d.m.opacity = q < 0.7 ? 1 : 1 - (q - 0.7) / 0.3;
+  d.g.scale.setScalar(0.85 + 0.15 * (1 - q));
+};
+const squash = (h, thr = 0.06) => (h < thr ? 1 : 0);
+
+function pose(p, i) {
+  rig.position.set(0, 0, 0); rig.scale.set(1, 1, 1); rig.rotation.set(0, 0, 0);
+  armL.position.set(-2.3, 2.3, 0); armR.position.set(2.3, 2.3, 0);
+  armL.rotation.set(0, 0, 0); armR.rotation.set(0, 0, 0);
+  eyes.scale.set(1, 1, 1); eyes.position.x = 0;
+  legs.forEach((l, k) => { l.position.y = 0.65; l.rotation.set(0, 0, 0); });
+  const s = Math.sin(TAU * p), e = Math.sin(PI * p);
+
+  if (face === 'normal') {
+    if (V === 1) { rig.scale.y = 1 + 0.018 * s; eyes.scale.y = blink(p, 0.62); }
+    if (V === 2) { eyes.position.x = 0.35 * s; rig.rotation.y = 0.14 * s; eyes.scale.y = blink(p, 0.85); }
+    if (V === 3) {
+      rig.rotation.z = 0.06 * Math.sin(TAU * p * 2);
+      armL.position.y = 2.3 + 0.14 * Math.sin(TAU * p * 2); armR.position.y = 2.3 - 0.14 * Math.sin(TAU * p * 2);
+    }
+    if (V === 4) { armR.position.y = 2.3 + 0.8 * e; armR.rotation.z = -0.5 * e * Math.sin(TAU * p * 4); eyes.scale.y = blink(p, 0.1); }
+    if (V === 5) { const h = e * 0.35; rig.position.y = h; rig.scale.set(1 + 0.05 * squash(h), 1 - 0.06 * squash(h), 1); }
+    if (V === 6) { rig.scale.y = 1 + 0.07 * e; eyes.scale.y = 1 - 0.9 * e; armL.position.y = armR.position.y = 2.3 + 0.5 * e; }
+  }
+  if (face === 'happy') {
+    if (V === 1) {
+      const h = Math.abs(s) * 0.45; rig.position.y = h;
+      rig.scale.set(1 + 0.04 * squash(h), 1 - 0.05 * squash(h), 1);
+      armL.position.y = armR.position.y = 2.4 + h * 0.9;
+    }
+    if (V === 2) { rig.rotation.y = TAU * p; rig.position.y = 0.2 * e; }
+    if (V === 3) {
+      const a = Math.abs(Math.sin(TAU * p * 2));
+      armL.position.y = armR.position.y = 2.3 + 0.9 * a; armL.rotation.z = 0.3 * a; armR.rotation.z = -0.3 * a;
+      rig.position.y = 0.12 * a;
+    }
+    if (V === 4) { rig.position.x = 0.35 * s; rig.rotation.z = 0.08 * s; rig.position.y = 0.12 * Math.abs(Math.sin(TAU * p * 2)); }
+    if (V === 5) {
+      const h = e * 0.9; rig.position.y = h;
+      rig.scale.set(1 - 0.03 * (h > 0.1 ? 1 : 0), 1 + 0.05 * (h > 0.1 ? 1 : 0), 1);
+      if (h < 0.08) rig.scale.set(1.08, 0.9, 1);
+      armL.position.y = armR.position.y = 2.3 + 0.5 * e;
+    }
+    if (V === 6) { rig.rotation.z = 0.07 * Math.sin(TAU * p * 6); rig.position.y = 0.08 * Math.abs(Math.sin(TAU * p * 3)); }
+  }
+  if (face === 'sweat') {
+    eyes.scale.y = 1;
+    if (V === 1) { eyes.scale.y = blink(p, 0.86); rig.rotation.z = 0.012 * s; fall(drops[0], p, 1.55); }
+    if (V === 2) {
+      armR.position.set(2.3 - 1.0 * e, 2.3 + 1.2 * e, 0.25 * e); armR.rotation.z = 0.5 * e;
+      fall(drops[0], p, 1.55); drops[0].m.opacity *= 1 - e;
+    }
+    if (V === 3) {
+      const w = Math.sin(TAU * p * 6);
+      armR.position.set(2.0, 2.9 + 0.12 * w, 0.4); armR.rotation.z = 0.6 * w; fall(drops[0], p, 1.55);
+    }
+    if (V === 4) { drops.forEach(d => fall(d, (p + d.ph) % 1, d.x)); rig.rotation.z = 0.012 * s; }
+    if (V === 5) { rig.scale.set(1 - 0.02 * Math.sin(TAU * p * 3), 1 + 0.04 * Math.sin(TAU * p * 3), 1); eyes.scale.y = blink(p, 0.5); fall(drops[0], p, 1.55); }
+    if (V === 6) { rig.rotation.z = 0.07 * e; eyes.scale.y = 0.55; fall(drops[0], p, 1.55); }
+  }
+  if (face === 'scared') {
+    const sh = i % 2 === 0 ? 1 : -1;
+    const dropsFall = () => drops.forEach((d, k) => {
+      const q = (p + d.ph) % 1; fall(d, q, d.x, 3.7, 1.4);
+      d.m.opacity = q < 0.75 ? 1 : 1 - (q - 0.75) / 0.25;
+    });
+    if (V === 1) {
+      rig.position.x = 0.06 * sh; rig.position.y = 0.02 * (i % 3);
+      eyes.scale.set(1 + 0.08 * Math.sin(TAU * p * 2), 1 + 0.08 * Math.sin(TAU * p * 2), 1); dropsFall();
+    }
+    if (V === 2) {
+      const q = p < 0.3 ? Math.sin(PI * p / 0.3) : 0;
+      rig.position.y = 0.55 * q; rig.position.x = (p < 0.3 ? 0 : 0.04) * sh;
+      eyes.scale.set(1 + 0.25 * q, 1 + 0.25 * q, 1); armL.position.y = armR.position.y = 2.3 + 0.7 * q; dropsFall();
+    }
+    if (V === 3) {
+      const f = Math.sin(TAU * p * 4);
+      armL.position.y = 2.3 + 0.5 * f; armR.position.y = 2.3 - 0.5 * f; armL.rotation.z = 0.4 * f; armR.rotation.z = 0.4 * f;
+      rig.position.x = 0.04 * sh; dropsFall();
+    }
+    if (V === 4) { rig.scale.setScalar(1 - 0.1 * e); rig.position.x = 0.05 * sh; eyes.scale.set(1 + 0.15 * e, 1 + 0.15 * e, 1); dropsFall(); }
+    if (V === 5) { rig.rotation.y = 0.35 * Math.sin(TAU * p * 2); rig.position.x = 0.04 * sh; dropsFall(); }
+    if (V === 6) { eyes.position.x = Math.sin(TAU * p * 3) > 0 ? 0.3 : -0.3; rig.position.x = 0.05 * sh; dropsFall(); }
+  }
+  if (face === 'sleep') {
+    const zFloat = (mult = 1) => zs.forEach(z => {
+      const q = (p + z.ph) % 1;
+      z.g.position.set(1.8 + 0.7 * q, 3.9 + 1.0 * q, 0.4);
+      z.g.scale.setScalar((0.6 + 0.7 * q) * mult);
+      z.ms.forEach(m => { m.opacity = Math.sin(PI * q); });
+    });
+    if (V === 1) { rig.scale.y = 1 + 0.04 * s; zFloat(); }
+    if (V === 2) { rig.rotation.z = 0.08 * s; rig.scale.y = 1 + 0.015 * s; zFloat(); }
+    if (V === 3) { rig.position.x = 0.15 * s; rig.rotation.z = 0.03 * s; zFloat(); }
+    if (V === 4) {
+      const big = Math.max(0, s);
+      rig.scale.set(1 + 0.06 * big, 1 + 0.08 * big, 1 + 0.06 * big); zFloat(1 + 0.5 * big);
+    }
+    if (V === 5) {
+      rig.scale.y = 1 + 0.03 * s;
+      const q = Math.min(1, p / 0.85);
+      bubble.position.set(1.9, 4.5 + 0.2 * q, 0.4);
+      bubble.scale.setScalar(p < 0.85 ? 0.3 + 0.9 * q : 1.2 + (p - 0.85) * 6);
+      bubble.material.opacity = p < 0.85 ? 0.85 : Math.max(0, 0.85 - (p - 0.85) * 6);
+      bubble.children[0].material.opacity = bubble.material.opacity / 0.85;
+    }
+    if (V === 6) {
+      rig.scale.y = 1 + 0.03 * s;
+      const t = p > 0.3 && p < 0.42 ? Math.sin(PI * (p - 0.3) / 0.12) : 0;
+      armL.position.y = 2.3 + 0.35 * t; legs[0].position.y = 0.65 + 0.12 * t; legs[3].position.y = 0.65 + 0.12 * t;
+      zFloat();
+    }
+  }
+  if (face === 'dead') {
+    const haloBob = (a = 0.12) => halo.position.set(0, 4.9 + a * s, 0);
+    halo.material.opacity = 1; halo.visible = true;
+    if (V === 1) { rig.rotation.z = 0.025 * s; haloBob(); halo.rotation.z = TAU * p; }
+    if (V === 2) {
+      haloBob(0.06); halo.rotation.z = TAU * p;
+      wisps.forEach(w => {
+        const q = (p + w.ph) % 1;
+        w.mesh.position.set(-0.6 + 1.2 * w.ph + 0.25 * Math.sin(TAU * q * 2), 4.3 + 2.0 * q, 0.3);
+        w.mesh.scale.setScalar(0.6 + 0.6 * (1 - q)); w.m.opacity = Math.sin(PI * q) * 0.9; w.mesh.children[0].material.opacity = Math.sin(PI * q);
+      });
+    }
+    if (V === 3) { rig.rotation.z = 0.22 * s; halo.position.set(-1.1 * Math.sin(0.22 * s) * 0 + 4.9 * Math.sin(-0.22 * s) * 1.0, 4.9 * Math.cos(0.22 * s), 0); halo.rotation.z = TAU * p; }
+    if (V === 4) { rig.rotation.z = 0.04 * Math.sin(TAU * p * 3); haloBob(0.18); halo.rotation.z = TAU * p * 3; }
+    if (V === 5) {
+      rig.position.x = 0.03 * (i % 2 === 0 ? 1 : -1); haloBob();
+      halo.visible = Math.sin(TAU * p * 6) > -0.35; halo.material.opacity = 0.5 + 0.5 * Math.abs(Math.sin(TAU * p * 3));
+    }
+    if (V === 6) {
+      haloBob(0.05); halo.rotation.z = TAU * p;
+      legs.forEach((l, k) => { l.position.y = 0.65 + 0.14 * Math.max(0, Math.sin(TAU * p * 3 + k * 1.3)); });
+      armL.rotation.z = 0.25 * Math.sin(TAU * p * 3); armR.rotation.z = -0.25 * Math.sin(TAU * p * 3 + 1);
+    }
+  }
+}
+
+const sheet = document.createElement('canvas');
+sheet.width = FR * COLS; sheet.height = FR * ROWS;
+const ctx = sheet.getContext('2d');
+ctx.imageSmoothingQuality = 'high';
+for (let i = 0; i < N; i++) {
+  pose(i / N, i);
+  renderer.render(scene, camera);
+  ctx.drawImage(renderer.domElement, CROP.x, CROP.y, CROP.w, CROP.h, (i % COLS) * FR, Math.floor(i / COLS) * FR, FR, FR);
+}
+document.body.appendChild(sheet);
+</script></body></html>
