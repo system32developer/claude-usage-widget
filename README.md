@@ -91,6 +91,10 @@ The installer is written to `dist\ClaudeUsageWidget-Setup.exe`. To add Simplifie
 
 The mascot sprites are rendered with three.js: `node tools/render-mascot/render.mjs` (needs Chrome).
 
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE). You can use, modify and share this project for any noncommercial purpose, as long as the license notice stays with it. You cannot sell it or use it, or parts of its code, in a commercial product or service. This is not an open source license in the OSI sense.
+
 ## Credits
 
 The taskbar widget approach follows [FluentFlyout](https://github.com/unchihugo/FluentFlyout). UI built with [WPF-UI](https://github.com/lepoco/wpfui).
