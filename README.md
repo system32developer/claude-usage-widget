@@ -87,7 +87,7 @@ To build the installer, install [Inno Setup 6](https://jrsoftware.org/isdl.php) 
 build\pack.ps1 -Version 1.0.0
 ```
 
-The installer is written to `dist\ClaudeUsageWidget-Setup.exe`. To add Simplified Chinese or Hindi to the installer wizard, put `ChineseSimplified.isl` or `Hindi.isl` in `build\languages\`.
+The installer is written to `dist\ClaudeUsageWidget-Setup.exe`. The wizard is available in all 10 languages. The Simplified Chinese and Hindi wizard translations come from the Inno Setup project and live in `build/languages/` (the Hindi one is an unofficial translation by Him Prasad Gautam).
 
 The mascot sprites are rendered with three.js: `node tools/render-mascot/render.mjs` (needs Chrome).
 
