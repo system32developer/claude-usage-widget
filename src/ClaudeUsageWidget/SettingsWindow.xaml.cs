@@ -32,6 +32,7 @@ public partial class SettingsWindow : FluentWindow
         clock.Tick += (_, _) => RenderUsage();
         clock.Start();
         Closed += (_, _) => { _usage.Changed -= OnUsage; clock.Stop(); };
+        RenewToken.Click += (_, _) => Save(s => s.RenewToken = RenewToken.IsChecked == true);
         ShowReset.Click += (_, _) => Save(s => s.ShowReset = ShowReset.IsChecked == true);
         NavHome.Click += (_, _) => Select(0);
         NavWidget.Click += (_, _) => Select(1);
@@ -119,6 +120,7 @@ public partial class SettingsWindow : FluentWindow
         ShowMascotCard.Header = Strings.T("show_mascot");
         FlipMascotCard.Header = Strings.T("flip_mascot");
         ShowResetCard.Header = Strings.T("show_reset");
+        RenewTokenCard.Header = Strings.T("renew_token");
         SessionCard.Header = Strings.T("session");
         WeeklyCard.Header = Strings.T("weekly");
         BarsCard.Header = Strings.T("bars");
@@ -133,6 +135,7 @@ public partial class SettingsWindow : FluentWindow
         ShowMascot.IsChecked = s.ShowMascot;
         FlipMascot.IsChecked = s.FlipMascot;
         ShowReset.IsChecked = s.ShowReset;
+        RenewToken.IsChecked = s.RenewToken;
         RenderUsage();
         StartWithWindows.IsChecked = s.StartWithWindows;
         Bars.ItemsSource = new[] { Strings.T("bars_both"), Strings.T("bars_session"), Strings.T("bars_weekly") };

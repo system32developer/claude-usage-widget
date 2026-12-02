@@ -244,3 +244,24 @@ public class UsageCacheTests
         Assert.True(ClaudeUsageWidget.Usage.UsageCache.IsOld(reset, now));
     }
 }
+
+public class TaskbarThemeTests
+{
+    [Theory]
+    [InlineData(255, 255, 255, 1.0)]
+    [InlineData(0, 0, 0, 0.0)]
+    public void Luminance_of_extremes(double r, double g, double b, double expected) =>
+        Assert.Equal(expected, ClaudeUsageWidget.Shell.TaskbarTheme.Luminance(r, g, b), 3);
+
+    [Theory]
+    [InlineData(0.9, false, true)]
+    [InlineData(0.1, true, false)]
+    [InlineData(0.5, true, true)]
+    [InlineData(0.5, false, false)]
+    public void Hysteresis_keeps_the_current_choice_in_the_grey_zone(double lum, bool current, bool expected) =>
+        Assert.Equal(expected, ClaudeUsageWidget.Shell.TaskbarTheme.IsLight(lum, current));
+
+    [Fact]
+    public void Area_outside_the_screen_is_not_sampled() =>
+        Assert.Null(ClaudeUsageWidget.Shell.TaskbarTheme.SampleLuminance(new System.Drawing.Rectangle(-50, 0, 10, 10)));
+}

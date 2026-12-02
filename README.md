@@ -54,7 +54,9 @@ The expression follows your usage. Each one has six different animations, picked
 - It reads the OAuth token from Claude Code's configuration folder (`CLAUDE_CONFIG_DIR`, then `~/.claude`, then a WSL distro, or the folder you choose) and asks Anthropic's usage endpoint for the real percentages.
 - It refreshes when Claude Code writes to its logs (at most every 20 seconds) and every 60 seconds otherwise. If the server answers "too many requests" it waits longer and keeps showing the last reading.
 - The last good reading is saved in `%AppData%\ClaudeUsageWidget\last-usage.json`, so numbers show right away on startup. They are dimmed when they are over 5 minutes old.
-- The token is only read, never stored or logged, and only sent to Anthropic.
+- If Claude Code's access token has expired and Claude Code is not running to renew it, the widget renews it the same way Claude Code does and writes the new token back to the same file (only when it has really expired, never while Claude Code is changing the file). You can turn this off in Settings, System, "Renew Claude sign-in automatically".
+- The token is never logged and only sent to Anthropic.
+- The text color follows the real color of the taskbar, read from a few pixels next to the widget every few seconds, so it also works with tools that make the taskbar transparent or colored, such as Windhawk.
 
 The usage endpoint is not an official, documented API. It can change or stop working without notice.
 
@@ -69,6 +71,8 @@ To add another one, open Settings, System, **Open language folder**. Copy `_temp
 The app checks the latest GitHub release every 6 hours and from Settings, Home. If there is a newer version it downloads the installer from this repository, verifies its hash and installs it silently. Your settings in `%AppData%\ClaudeUsageWidget` are kept.
 
 ## Build
+
+The project builds and tests on every push with GitHub Actions. Pushing a tag like `v1.0.1` also builds the installer and publishes a release with it.
 
 You need the .NET 8 SDK.
 

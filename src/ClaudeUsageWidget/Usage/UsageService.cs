@@ -7,7 +7,12 @@ public record UsageState(UsageSnapshot? Snapshot, bool Stale);
 
 public sealed class UsageService : IDisposable
 {
-    private readonly UsageClient _client = new(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
+    private readonly UsageClient _client;
+
+    public UsageService() => _client = new UsageClient(_http);
+
+    public bool RenewToken { get; set; } = true;
     private readonly RefreshScheduler _scheduler = new(() => DateTimeOffset.UtcNow, TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(60));
         private FileSystemWatcher? _watcher;
     private Timer? _timer;
@@ -58,6 +63,7 @@ public sealed class UsageService : IDisposable
         TryWatch();
         try
         {
+            if (RenewToken) await TokenRefresher.RefreshIfExpiredAsync(_http, ClaudePaths.Credentials, DateTimeOffset.UtcNow);
             var token = CredentialsReader.ReadAccessToken(ClaudePaths.Credentials);
             if (token is null) { Publish(new UsageState(_last, true)); return; }
             _last = await _client.GetAsync(token);

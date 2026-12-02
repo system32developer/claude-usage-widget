@@ -50,10 +50,11 @@ public partial class App : Application
         {
             Strings.Use(store.Current.Language);
             ClaudePaths.Override = store.Current.ClaudeFolder;
+            if (_usage is not null) _usage.RenewToken = store.Current.RenewToken;
             autostart.Set(store.Current.StartWithWindows);
         };
 
-        _usage = new UsageService();
+        _usage = new UsageService { RenewToken = store.Current.RenewToken };
         new WidgetWindow(_usage, store, () => OpenSettings(store), Shutdown).Show();
         _tray = new Tray(() => OpenSettings(store), Shutdown);
         _usage.Start();

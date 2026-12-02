@@ -94,6 +94,9 @@
                         <ui:CardControl x:Name="LanguageFolderCard" Icon="{ui:SymbolIcon Folder24}" Margin="0,0,0,6">
                             <ui:Button x:Name="OpenLanguageFolder" Content="..."/>
                         </ui:CardControl>
+                        <ui:CardControl x:Name="RenewTokenCard" Icon="{ui:SymbolIcon Key24}" Margin="0,0,0,6">
+                            <ui:ToggleSwitch x:Name="RenewToken" OnContent="" OffContent=""/>
+                        </ui:CardControl>
                         <ui:CardControl x:Name="ClaudeFolderCard" Icon="{ui:SymbolIcon FolderOpen24}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="ClaudeStatus" VerticalAlignment="Center" Margin="0,0,12,0"

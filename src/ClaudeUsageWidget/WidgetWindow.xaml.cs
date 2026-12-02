@@ -55,7 +55,8 @@ public partial class WidgetWindow : Window
         void Labels() { MenuSettings.Header = Strings.T("settings"); MenuExit.Header = Strings.T("exit"); }
         Labels();
         Strings.LanguageChanged += () => Dispatcher.Invoke(Labels);
-        ApplyTheme();
+        _light = SystemLight();
+        ApplyColors(_light);
         ApplyLayout();
         Render(_state);
         Root.ToolTipOpening += (_, _) => Root.ToolTip = BuildTip();
@@ -68,6 +69,7 @@ public partial class WidgetWindow : Window
             SetWindowLong(h, GWL_EXSTYLE, GetWindowLong(h, GWL_EXSTYLE) | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
             ((HwndSource)PresentationSource.FromVisual(this)!).AddHook(WindowProc);
             Place();
+            Dispatcher.BeginInvoke(RefreshTheme, DispatcherPriority.ApplicationIdle);
         };
         _anim.Tick += (_, _) =>
         {
@@ -84,7 +86,15 @@ public partial class WidgetWindow : Window
         timer.Tick += (_, _) => Place();
         timer.Start();
         SystemEvents.DisplaySettingsChanged += (_, _) => Dispatcher.Invoke(Place);
+        // The taskbar colour can change at any time (theme switch, Windhawk, wallpaper under a transparent bar).
+        var theme = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        theme.Tick += (_, _) => RefreshTheme();
+        theme.Start();
+        SystemEvents.UserPreferenceChanged += (_, _) => Dispatcher.Invoke(RefreshTheme);
     }
+
+    private bool _light;
+    private bool _themed;
 
     // The widget lives inside Explorer's taskbar window, so its message handling must never stall the taskbar.
     // Same set of messages FluentFlyout drops: UI Automation queries, show/position/size notifications and IME.
@@ -137,10 +147,26 @@ public partial class WidgetWindow : Window
             SetWindowPos(h, HWND_TOPMOST, (int)o.X, (int)o.Y, (int)size.Width, (int)size.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
     }
 
-    private void ApplyTheme()
+    private static bool SystemLight() =>
+        Registry.GetValue(@"HKEY_CURRENT_USERSoftwareMicrosoftWindowsCurrentVersionThemesPersonalize", "SystemUsesLightTheme", 0) is int v && v == 1;
+
+    // Reads the real colour just right of the widget; falls back to the Windows theme if it can't be read.
+    private void RefreshTheme()
     {
-        var light = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-            "SystemUsesLightTheme", 0) is int v && v == 1;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var size = new Size(Width * dpi.DpiScaleX, Height * dpi.DpiScaleY);
+        var o = TaskbarLocator.WidgetOrigin(TaskbarLocator.GetTaskbarRect(), size);
+        var lum = TaskbarTheme.SampleLuminance(new System.Drawing.Rectangle((int)(o.X + size.Width + 6), (int)(o.Y + size.Height / 2 - 8), 12, 16));
+        var light = lum is { } l ? TaskbarTheme.IsLight(l, _light) : SystemLight();
+        if (_themed && light == _light) return;
+        _themed = true;
+        _light = light;
+        ApplyColors(light);
+        Render(_state);
+    }
+
+    private void ApplyColors(bool light)
+    {
         var text = new SolidColorBrush(light ? Color.FromRgb(0x1A, 0x1A, 0x1A) : Colors.White);
         var track = new SolidColorBrush(light ? Color.FromArgb(0x30, 0, 0, 0) : Color.FromArgb(0x30, 255, 255, 255));
         SessionText.Foreground = WeeklyText.Foreground = text;

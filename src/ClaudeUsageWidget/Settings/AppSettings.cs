@@ -15,6 +15,7 @@ public class AppSettings
     public bool StartWithWindows { get; set; } = true;
     public string Language { get; set; } = "en";
     public string ClaudeFolder { get; set; } = "";
+    public bool RenewToken { get; set; } = true;
 }
 
 public sealed class SettingsStore(string path)
