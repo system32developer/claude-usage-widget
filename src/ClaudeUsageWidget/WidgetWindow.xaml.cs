@@ -148,7 +148,7 @@ public partial class WidgetWindow : Window
     }
 
     private static bool SystemLight() =>
-        Registry.GetValue(@"HKEY_CURRENT_USERSoftwareMicrosoftWindowsCurrentVersionThemesPersonalize", "SystemUsesLightTheme", 0) is int v && v == 1;
+        Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) is int v && v == 1;
 
     // Reads the real colour just right of the widget; falls back to the Windows theme if it can't be read.
     private void RefreshTheme()
